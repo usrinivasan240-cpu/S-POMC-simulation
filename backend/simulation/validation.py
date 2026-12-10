@@ -5,6 +5,8 @@ silently returning impossible results.
 """
 from __future__ import annotations
 
+import math
+
 
 class ValidationError(ValueError):
     pass
@@ -24,8 +26,8 @@ def _range(value, low, high, name, allow_low=True, allow_high=True):
         raise ValidationError(f"{name} is required")
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise ValidationError(f"{name} must be numeric")
-    if value != value:
-        raise ValidationError(f"{name} must not be NaN")
+    if not math.isfinite(value):
+        raise ValidationError(f"{name} must be finite (got {value})")
     if (value < low) or (not allow_low and value == low):
         raise ValidationError(f"{name} must be >= {low} (got {value})")
     if (value > high) or (not allow_high and value == high):
@@ -100,6 +102,7 @@ def validate_config(cfg: dict) -> None:
     _range(_req(cfg, "dla", "stage_transmission"), 0.0001, 1, "dla.stage_transmission")
     _range(_req(cfg, "dla", "coupling_efficiency"), 0.0001, 1, "dla.coupling_efficiency")
     _range(_req(cfg, "dla", "optical_to_beam_efficiency"), 0.0001, 1, "dla.optical_to_beam_efficiency")
+    _range(cfg["dla"].get("transverse_field_ratio", 0.1), 0, 10, "dla.transverse_field_ratio")
 
     _range(_req(cfg, "transport", "length_m"), 0.001, 1e5, "transport.length_m")
     _range(_req(cfg, "transport", "transmission_efficiency"), 0.0001, 1, "transport.transmission_efficiency")
@@ -139,6 +142,21 @@ def validate_config(cfg: dict) -> None:
     if mode not in ("sunlight_only", "continuous", "disabled"):
         raise ValidationError("simulation.payload_mode must be sunlight_only, continuous, or disabled")
     _range(_req(cfg, "simulation", "seed"), 0, 2**32 - 1, "simulation.seed")
+
+    _range(_req(cfg, "target", "emissivity"), 0, 1, "target.emissivity")
+    _range(_req(cfg, "target", "thermal_mass_j_k"), 1e-6, 1e12, "target.thermal_mass_j_k")
+    _range(_req(cfg, "target", "conductance_w_k"), 0, 1e9, "target.conductance_w_k")
+    _range(_req(cfg, "thermal", "radiator_area_m2"), 1e-6, 1e6, "thermal.radiator_area_m2")
+    _range(_req(cfg, "thermal", "radiator_emissivity"), 0.0001, 1, "thermal.radiator_emissivity")
+    _range(pos["collection"]["acceptance_angle_deg"], 0, 180, "positron.collection.acceptance_angle_deg")
+    _range(pos["collection"]["energy_acceptance_mev"], 0, 1e6, "positron.collection.energy_acceptance_mev")
+    if "external_supply_w" in cfg["power"]:
+        _range(cfg["power"]["external_supply_w"], 0, 1e9, "power.external_supply_w")
+    if "environment" in cfg:
+        mode_env = cfg["environment"].get("mode", "orbital")
+        if mode_env not in ("ground", "orbital", "custom"):
+            raise ValidationError("environment.mode must be ground, orbital, or custom")
+        _range(cfg["environment"].get("chamber_pressure_pa", 0.0), 0, 1e7, "environment.chamber_pressure_pa")
 
     batt = cfg["battery"]
     if batt["initial_soc"] < batt["min_soc"]:

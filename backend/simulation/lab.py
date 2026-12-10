@@ -87,6 +87,7 @@ def dla_calc(p: dict) -> dict:
         coupling_efficiency=coupling, input_energy_mev=input_energy,
         bunch_charge_c=charge_pc * 1e-12, drive_pulse_energy_j=pulse_mj * 1e-3,
         optical_to_beam_efficiency=eta, seed=7,
+        transverse_field_ratio=float(p.get("transverse_field_ratio", 0.1)),
     )
     summary = {k: v for k, v in r.items() if k != "stages"}
     summary["delta_per_stage_kev_design"] = field * length * coupling / 1.0

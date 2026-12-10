@@ -278,6 +278,7 @@ export interface SimResult {
   assumptions: Record<string, string>
   faults: FaultBundle
   operating_state: OperatingStateSummary
+  thermal_network?: any
 }
 
 export interface DefaultsResponse {

@@ -28,6 +28,7 @@ from backend.physics import (
     relativity,
     solar_power,
     thermal_model,
+    thermal_network,
 )
 from backend.physics.constants import E_CHARGE
 from backend.simulation import faults as fault_engine
@@ -97,6 +98,7 @@ def _build_chain(cfg: dict, warnings: list[str]) -> dict:
         optical_to_beam_efficiency=dla_cfg["optical_to_beam_efficiency"],
         energy_spread_initial_ev=pc["initial_energy_spread_ev"],
         seed=int(cfg["simulation"]["seed"]),
+        transverse_field_ratio=dla_cfg.get("transverse_field_ratio", 0.1),
     )
     if dla["energy_limited"]:
         warnings.append(
@@ -577,6 +579,34 @@ def simulate(config: dict, duration_s: float | None = None, dt_s: float | None =
     rates = chain["rates"]
     trap = time_result["trap"]
 
+    thermal_ts = time_result["timeseries"]
+    operating_flags = thermal_ts["payload_operating"]
+
+    def active_profile(value: float) -> list[float]:
+        return [value if flag else 0.0 for flag in operating_flags]
+
+    network_heat_inputs = {
+        "solar_panel": [
+            max(0.0, irradiance) * cfg["solar"]["area_m2"] * cfg["solar"].get("absorptivity", 0.9)
+            for irradiance in thermal_ts["irradiance_effective_w_m2"]
+        ],
+        "battery": [
+            charge * (1.0 - cfg["battery"]["charge_efficiency"])
+            + discharge * (1.0 / max(cfg["battery"]["discharge_efficiency"], 1e-12) - 1.0)
+            for charge, discharge in zip(thermal_ts["p_battery_charge_w"], thermal_ts["p_battery_discharge_w"])
+        ],
+        "laser": active_profile(rates["laser_waste_w"]),
+        "target": active_profile(rates["target_deposited_w"]),
+        "dla": active_profile(rates["transmission_loss_power_w"]),
+        "avionics": [
+            0.35 * max(0.0, served - payload)
+            for served, payload in zip(thermal_ts["p_served_w"], thermal_ts["p_payload_w"])
+        ],
+    }
+    thermal_network_result = thermal_network.simulate_network(
+        times, network_heat_inputs, cfg.get("thermal", {}).get("network")
+    )
+
     # Chain energies over the actual operating time.
     chain_metrics = {
         "dla_beam_gain_j": rates["dla_beam_gain_w"] * active_s,
@@ -711,6 +741,7 @@ def simulate(config: dict, duration_s: float | None = None, dt_s: float | None =
             "capacity_wh": cfg["battery"]["capacity_wh"],
         },
         "thermal": heat,
+        "thermal_network": thermal_network_result,
         "ledgers": {
             "energy": energy,
             "particle": particles,

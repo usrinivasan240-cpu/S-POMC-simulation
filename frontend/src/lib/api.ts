@@ -52,6 +52,21 @@ export async function fetchReport(config: SimConfig): Promise<string> {
   return res.text()
 }
 
+export function fetchValidation(full = false): Promise<any> {
+  return api<any>(`/validation?full=${full ? 'true' : 'false'}`)
+}
+
+export function runSensitivity(
+  config: SimConfig,
+  parameters?: string[],
+  relativeStep = 0.1,
+): Promise<any> {
+  return api<any>('/sensitivity', {
+    method: 'POST',
+    body: JSON.stringify({ config, parameters, relative_step: relativeStep }),
+  })
+}
+
 export function checkHealth(): Promise<{ status: string }> {
   return api<{ status: string }>('/health')
 }

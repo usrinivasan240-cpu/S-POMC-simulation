@@ -42,6 +42,8 @@ def moderation_model(
     norm = sum(b["weight"] for b in bins) or 1.0
     for b in bins:
         b["weight"] = b["weight"] / norm
+    mean_energy = sum(b["energy_ev"] * b["weight"] for b in bins)
+    variance = sum((b["energy_ev"] - mean_energy) ** 2 * b["weight"] for b in bins)
 
     return {
         "incident_per_s": incident_per_s,
@@ -53,6 +55,10 @@ def moderation_model(
         "output_energy_ev": output_energy_ev,
         "output_energy_spread_ev": output_energy_spread_ev,
         "output_spectrum": bins,
+        "spectrum_mean_energy_ev": mean_energy,
+        "spectrum_sigma_ev": math.sqrt(max(0.0, variance)),
+        "effective_efficiency": output / max(incident_per_s, 1e-30),
+        "conservation_residual_per_s": incident_per_s - output - lost,
         "fidelity": "Level 2 - reduced-order efficiency model",
         "evidence": "E4: efficiency and re-emission spectrum are configurable assumptions",
         "limitations": [

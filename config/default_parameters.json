@@ -88,7 +88,8 @@
     "sync_error_deg": 2.0,
     "stage_transmission": 0.995,
     "coupling_efficiency": 0.9,
-    "optical_to_beam_efficiency": 0.12
+    "optical_to_beam_efficiency": 0.12,
+    "transverse_field_ratio": 0.1
   },
   "transport": {
     "length_m": 2.0,

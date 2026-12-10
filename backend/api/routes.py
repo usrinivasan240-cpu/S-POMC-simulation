@@ -12,7 +12,9 @@ from backend.simulation.environment import list_environments
 from backend.simulation.report_builder import build_report
 from backend.simulation.scenario_manager import SCENARIOS, default_config, load_all_scenarios, load_scenario
 from backend.simulation.simulation_engine import simulate
+from backend.simulation.uncertainty import sensitivity_analysis
 from backend.simulation.validation import ValidationError
+from backend.simulation.validation_center import run_validation
 
 router = APIRouter()
 
@@ -56,6 +58,27 @@ def defaults():
 @router.get("/environments")
 def environments():
     return list_environments()
+
+
+@router.get("/validation")
+def validation(full: bool = True):
+    return _json_safe(run_validation(full=full))
+
+
+@router.post("/sensitivity")
+def sensitivity(payload: dict | None = None):
+    payload = payload or {}
+    cfg = payload.get("config") or default_config()
+    try:
+        return _json_safe(sensitivity_analysis(
+            cfg,
+            parameters=payload.get("parameters"),
+            relative_step=float(payload.get("relative_step", 0.1)),
+            duration_s=payload.get("duration_s"),
+            dt_s=payload.get("dt_s"),
+        ))
+    except (ValidationError, ValueError, KeyError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.get("/scenarios/{name}")

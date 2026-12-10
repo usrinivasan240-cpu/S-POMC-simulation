@@ -32,6 +32,7 @@ import { EnvironmentPanel } from '../master/EnvironmentPanel'
 import { FaultPanel } from '../master/FaultPanel'
 import { MasterCharts, TelemetryGrid } from '../master/MasterTelemetry'
 import { ScenarioPanel } from '../master/ScenarioPanel'
+import { ScientificStatus } from '../master/ScientificStatus'
 import { to2D, to3D } from '../master/selection'
 
 const SPEEDS = [30, 120, 600, 2400]
@@ -335,6 +336,8 @@ export default function MasterControl() {
         <EnvironmentPanel />
 
         <FaultPanel faults={results.faults} />
+
+        <ScientificStatus results={results} />
 
         <Panel title="Unified energy and particle accounting" subtitle="Closure checks are explicit; a failed check is reported as a critical fault, not hidden.">
           <div className="grid gap-4 lg:grid-cols-2">

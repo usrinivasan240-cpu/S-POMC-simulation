@@ -66,11 +66,23 @@ def integrate_population(
         injection_series.append(injected / dt)
         loss_series.append(loss / dt)
 
+    balance_residual = (
+        cumulative_injected - cumulative_lost - cumulative_overflow
+        - (n - min(initial_population, capacity))
+    )
     return {
         "population_series": population_series,
         "injection_rate_series": injection_series,
         "loss_rate_series": loss_series,
         "final_population": n,
+        "statistical_uncertainty": math.sqrt(max(0.0, n)),
+        "relative_uncertainty": (math.sqrt(n) / n) if n > 0 else 0.0,
+        "loss_channels": {
+            "wall_and_transport": cumulative_lost,
+            "capacity_overflow": cumulative_overflow,
+        },
+        "balance_residual": balance_residual,
+        "balance_relative_residual": abs(balance_residual) / max(1.0, cumulative_injected),
         "cumulative_injected": cumulative_injected,
         "cumulative_lost": cumulative_lost,
         "cumulative_overflow": cumulative_overflow,
@@ -84,6 +96,8 @@ def integrate_population(
             "Single-species, spatially lumped population model.",
             "No plasma dynamics, cooling, or space-charge distribution.",
             "Trap capacity is an explicit user assumption.",
+            "Confinement is finite-time storage, not permanent antimatter storage or an energy source.",
+            "Statistical uncertainty is a Poisson estimate; model uncertainty is not included.",
         ],
     }
 
