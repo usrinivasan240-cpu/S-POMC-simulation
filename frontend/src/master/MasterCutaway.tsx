@@ -155,18 +155,18 @@ function SolarWing({ side, selected, onSelect, sunlit }: { side: 1 | -1; selecte
 }
 
 function PowerAndAvionics({ selected, onSelect, mode, temps }: {
-  selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temps: Record<string, number | null>
+  selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temps: Record<string, number | null>; hidden: Set<string>
 }) {
   return (
     <>
-      <Part id="power" selected={selected === 'power'} onSelect={onSelect}>
+      {!hidden.has('power') && <Part id="power" selected={selected === 'power'} onSelect={onSelect}>
         <group position={[-0.38, -0.22, -3.2]}>
           <mesh><boxGeometry args={[0.94, 0.68, 0.78]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temps.power) : '#536d85'} metalness={0.75} roughness={0.32} /></mesh>
           {[-0.28, 0, 0.28].map(x => <mesh key={x} position={[x, 0, 0.41]}><boxGeometry args={[0.16, 0.43, 0.045]} /><meshStandardMaterial color="#14283d" metalness={0.5} /></mesh>)}
           <mesh position={[0.25, 0.14, 0.44]}><sphereGeometry args={[0.045, 12, 12]} /><meshBasicMaterial color="#4fe3b0" toneMapped={false} /></mesh>
         </group>
-      </Part>
-      <Part id="battery" selected={selected === 'battery'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('battery') && <Part id="battery" selected={selected === 'battery'} onSelect={onSelect}>
         <group position={[0.46, -0.36, -2.72]}>
           {[-0.22, 0.22].map(x => (
             <group key={x} position={[x, 0, 0]}>
@@ -175,37 +175,37 @@ function PowerAndAvionics({ selected, onSelect, mode, temps }: {
             </group>
           ))}
         </group>
-      </Part>
-      <Part id="avionics" selected={selected === 'avionics'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('avionics') && <Part id="avionics" selected={selected === 'avionics'} onSelect={onSelect}>
         <group position={[-0.45, 0.46, -0.12]}>
           <mesh><boxGeometry args={[0.78, 0.34, 0.72]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temps.avionics) : '#91a2b5'} metalness={0.62} roughness={0.38} /></mesh>
           {[-0.22, 0, 0.22].map(x => <mesh key={x} position={[x, 0.19, 0]}><boxGeometry args={[0.12, 0.055, 0.53]} /><meshStandardMaterial color="#293f56" metalness={0.75} /></mesh>)}
         </group>
-      </Part>
+      </Part>}
     </>
   )
 }
 
 function LaserElectronSource({ selected, onSelect, operating, mode, temps }: {
-  selected: string | null; onSelect: (id: string) => void; operating: boolean; mode: CutawayMode; temps: Record<string, number | null>
+  selected: string | null; onSelect: (id: string) => void; operating: boolean; mode: CutawayMode; temps: Record<string, number | null>; hidden: Set<string>
 }) {
   return (
     <>
-      <Part id="laser" selected={selected === 'laser'} onSelect={onSelect}>
+      {!hidden.has('laser') && <Part id="laser" selected={selected === 'laser'} onSelect={onSelect}>
         <group position={[0, 0.18, -2.12]}>
           <mesh><boxGeometry args={[0.88, 0.46, 0.86]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temps.laser) : '#294a65'} metalness={0.78} roughness={0.27} /></mesh>
           <mesh position={[0, 0, 0.47]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.17, 0.17, 0.68, 28]} /><meshStandardMaterial color="#b7c7d5" metalness={0.92} roughness={0.2} /></mesh>
           <mesh position={[0, 0, 0.83]}><sphereGeometry args={[0.09, 16, 16]} /><meshBasicMaterial color={operating ? '#45e6ff' : '#315062'} toneMapped={false} /></mesh>
           <mesh position={[0, 0.28, -0.08]}><boxGeometry args={[0.55, 0.07, 0.52]} /><meshStandardMaterial color="#8299ad" metalness={0.87} /></mesh>
         </group>
-      </Part>
-      <Part id="cathode" selected={selected === 'cathode'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('cathode') && <Part id="cathode" selected={selected === 'cathode'} onSelect={onSelect}>
         <group position={[0, 0.08, -1.28]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.24, 0.28, 0.46, 32]} /><meshStandardMaterial color="#d3a46e" metalness={0.75} roughness={0.28} /></mesh>
           <mesh position={[0, 0, 0.25]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.19, 0.19, 0.055, 32]} /><meshStandardMaterial color="#ebc58d" metalness={0.5} /></mesh>
         </group>
-      </Part>
-      <Part id="gun" selected={selected === 'gun'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('gun') && <Part id="gun" selected={selected === 'gun'} onSelect={onSelect}>
         <group position={[0, 0.08, -0.78]}>
           {[-0.23, -0.04, 0.15].map((z, i) => (
             <mesh key={z} position={[0, 0, z]} rotation={[Math.PI / 2, 0, 0]}>
@@ -215,7 +215,7 @@ function LaserElectronSource({ selected, onSelect, operating, mode, temps }: {
           ))}
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.105, 0.105, 0.58, 24]} /><meshStandardMaterial color="#71869a" metalness={0.92} /></mesh>
         </group>
-      </Part>
+      </Part>}
     </>
   )
 }
@@ -242,68 +242,68 @@ function Dla130({ selected, onSelect, operating }: { selected: boolean; onSelect
   )
 }
 
-function TargetAssembly({ selected, onSelect, mode, temp }: { selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temp: number | null }) {
+function TargetAssembly({ selected, onSelect, mode, temp, hidden }: { selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temp: number | null; hidden: Set<string> }) {
   return (
     <>
-      <Part id="transport" selected={selected === 'transport'} onSelect={onSelect}>
+      {!hidden.has('transport') && <Part id="transport" selected={selected === 'transport'} onSelect={onSelect}>
         <mesh position={[0, 0.08, 1.42]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.22, 0.22, 0.52, 32, 1, true]} />
           <meshStandardMaterial color="#8298ac" metalness={0.88} roughness={0.25} side={THREE.DoubleSide} />
         </mesh>
-      </Part>
-      <Part id="target" selected={selected === 'target'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('target') && <Part id="target" selected={selected === 'target'} onSelect={onSelect}>
         <group position={[0, 0.08, 1.98]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.47, 0.47, 0.68, 40, 1, true]} /><meshStandardMaterial color="#8a9cad" metalness={0.78} roughness={0.3} transparent opacity={0.3} side={THREE.DoubleSide} /></mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.32, 0.32, 0.075, 40]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temp) : '#c2a16a'} metalness={0.9} roughness={0.28} emissive={mode === 'thermal' ? thermalColor(temp) : '#815020'} emissiveIntensity={mode === 'thermal' ? 0.45 : 0.12} /></mesh>
           {[-0.38, 0.38].map(z => <Ring key={z} z={z} radius={0.48} color="#b5c3d0" tube={0.05} />)}
         </group>
-      </Part>
-      <Part id="shielding" selected={selected === 'shielding'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('shielding') && <Part id="shielding" selected={selected === 'shielding'} onSelect={onSelect}>
         <group position={[0, -0.62, 1.98]}>
           {[-0.52, 0.52].map(x => <mesh key={x} position={[x, 0, 0]}><boxGeometry args={[0.18, 0.58, 0.86]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temp) : '#637b92'} metalness={0.66} roughness={0.42} /></mesh>)}
           {[-0.35, 0.35].map(z => <mesh key={z} position={[0, 0, z]}><boxGeometry args={[0.9, 0.58, 0.16]} /><meshStandardMaterial color="#526b83" metalness={0.68} roughness={0.42} /></mesh>)}
         </group>
-      </Part>
+      </Part>}
     </>
   )
 }
 
-function PositronSystem({ selected, onSelect }: { selected: string | null; onSelect: (id: string) => void }) {
+function PositronSystem({ selected, onSelect, hidden }: { selected: string | null; onSelect: (id: string) => void; hidden: Set<string> }) {
   return (
     <>
-      <Part id="collection" selected={selected === 'collection'} onSelect={onSelect}>
+      {!hidden.has('collection') && <Part id="collection" selected={selected === 'collection'} onSelect={onSelect}>
         <group>
           {[2.4, 2.64, 2.88].map(z => <Ring key={z} z={z} radius={0.52} color="#e879df" tube={0.065} />)}
           <mesh position={[0, 0.08, 2.64]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.36, 0.36, 0.82, 32, 1, true]} /><meshStandardMaterial color="#97699f" transparent opacity={0.15} side={THREE.DoubleSide} /></mesh>
         </group>
-      </Part>
-      <Part id="moderator" selected={selected === 'moderator'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('moderator') && <Part id="moderator" selected={selected === 'moderator'} onSelect={onSelect}>
         <group position={[0, 0.08, 3.3]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.33, 0.33, 0.34, 32]} /><meshStandardMaterial color="#c5a8e8" metalness={0.55} roughness={0.3} /></mesh>
           <Ring z={0} radius={0.35} color="#e0c9ff" tube={0.04} />
         </group>
-      </Part>
-      <Part id="trap" selected={selected === 'trap'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('trap') && <Part id="trap" selected={selected === 'trap'} onSelect={onSelect}>
         <group position={[0, 0.08, 4.02]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.44, 0.44, 0.98, 40, 1, true]} /><meshStandardMaterial color="#594c79" metalness={0.66} roughness={0.3} transparent opacity={0.28} side={THREE.DoubleSide} /></mesh>
           {[-0.42, -0.22, 0.22, 0.42].map(z => <Ring key={z} z={z} radius={0.48} color="#c09aff" tube={0.06} />)}
           {[-0.48, 0.48].map(z => <mesh key={z} position={[0, 0, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.37, 0.37, 0.08, 32]} /><meshStandardMaterial color="#b7a4d7" metalness={0.82} /></mesh>)}
         </group>
-      </Part>
+      </Part>}
     </>
   )
 }
 
-function ThermalAntenna({ selected, onSelect, mode, temp }: { selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temp: number | null }) {
+function ThermalAntenna({ selected, onSelect, mode, temp, hidden }: { selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temp: number | null; hidden: Set<string> }) {
   return (
     <>
-      <Part id="thermal" selected={selected === 'thermal'} onSelect={onSelect}>
+      {!hidden.has('thermal') && <Part id="thermal" selected={selected === 'thermal'} onSelect={onSelect}>
         <group position={[1.12, 0.98, 0.62]}>
           <mesh><boxGeometry args={[1.4, 0.045, 1.9]} /><meshStandardMaterial color={mode === 'thermal' ? thermalColor(temp) : '#399b84'} metalness={0.72} roughness={0.32} /></mesh>
           {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[-0.62 + i * 0.112, 0.055, 0]}><boxGeometry args={[0.035, 0.035, 1.82]} /><meshStandardMaterial color="#a6b9c8" metalness={0.82} /></mesh>)}
         </group>
-      </Part>
-      <Part id="antenna" selected={selected === 'antenna'} onSelect={onSelect}>
+      </Part>}
+      {!hidden.has('antenna') && <Part id="antenna" selected={selected === 'antenna'} onSelect={onSelect}>
         <group position={[0, 1.0, -4.22]}>
           <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.68, 0.025, 8, 48]} /><meshStandardMaterial color="#c7d3df" metalness={0.88} /></mesh>
           <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]}><circleGeometry args={[0.65, 48]} /><meshStandardMaterial color="#93a8bd" metalness={0.4} roughness={0.52} side={THREE.DoubleSide} transparent opacity={0.2} /></mesh>
@@ -311,7 +311,7 @@ function ThermalAntenna({ selected, onSelect, mode, temp }: { selected: string |
           <mesh position={[0, 0.83, 0]}><sphereGeometry args={[0.085, 12, 12]} /><meshStandardMaterial color="#e0e8ef" metalness={0.8} /></mesh>
           {[-0.42, 0.42].map(x => <mesh key={x} position={[x, 0.34, 0]} rotation={[0, 0, x]}><boxGeometry args={[0.035, 0.65, 0.035]} /><meshStandardMaterial color="#aebdca" metalness={0.85} /></mesh>)}
         </group>
-      </Part>
+      </Part>}
     </>
   )
 }
@@ -356,14 +356,12 @@ function Scene({ results, selected, onSelect, mode, hidden, showLabels }: {
 
       <BusStructure mode={mode} selected={selected} onSelect={onSelect} />
       {visible('solar') && <><SolarWing side={-1} selected={selected === 'solar'} onSelect={onSelect} sunlit={Boolean(sunlit)} /><SolarWing side={1} selected={selected === 'solar'} onSelect={onSelect} sunlit={Boolean(sunlit)} /></>}
-      {visible('power') && <PowerAndAvionics selected={selected} onSelect={onSelect} mode={mode} temps={temps} />}
-      {visible('laser') && <LaserElectronSource selected={selected} onSelect={onSelect} operating={operating} mode={mode} temps={temps} />}
+      {(visible('power') || visible('battery') || visible('avionics')) && <PowerAndAvionics selected={selected} onSelect={onSelect} mode={mode} temps={temps} hidden={hidden} />}
+      {(visible('laser') || visible('cathode') || visible('gun')) && <LaserElectronSource selected={selected} onSelect={onSelect} operating={operating} mode={mode} temps={temps} hidden={hidden} />}
       {visible('dla') && <Dla130 selected={selected === 'dla'} onSelect={onSelect} operating={operating} />}
-      {visible('transport') && <TargetAssembly selected={selected} onSelect={onSelect} mode={mode} temp={temps.target ?? null} />}
-      {visible('target') && visible('shielding') && <TargetAssembly selected={selected} onSelect={onSelect} mode={mode} temp={temps.target ?? null} />}
-      {(visible('collection') || visible('moderator') || visible('trap')) && <PositronSystem selected={selected} onSelect={onSelect} />}
-      {visible('thermal') && visible('antenna') && <ThermalAntenna selected={selected} onSelect={onSelect} mode={mode} temp={temps.thermal ?? null} />}
-      {visible('thermal') && !visible('antenna') && <ThermalAntenna selected={selected} onSelect={onSelect} mode={mode} temp={temps.thermal ?? null} />}
+      {(visible('transport') || visible('target') || visible('shielding')) && <TargetAssembly selected={selected} onSelect={onSelect} mode={mode} temp={temps.target ?? null} hidden={hidden} />}
+      {(visible('collection') || visible('moderator') || visible('trap')) && <PositronSystem selected={selected} onSelect={onSelect} hidden={hidden} />}
+      {(visible('thermal') || visible('antenna')) && <ThermalAntenna selected={selected} onSelect={onSelect} mode={mode} temp={temps.thermal ?? null} hidden={hidden} />}
       <ParticleFlow results={results} mode={mode} />
 
       {mode === 'radiation' && (
