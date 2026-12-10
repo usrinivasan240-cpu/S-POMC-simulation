@@ -226,7 +226,7 @@ export default function MasterControl() {
 
         <div className="grid gap-4 xl:grid-cols-12">
           <Panel
-            className="xl:col-span-8"
+            className="xl:col-span-12"
             title="System architecture"
             subtitle="Interactive engineering block diagram. Select any block to open its configuration and diagnostics below."
             actions={
@@ -257,9 +257,9 @@ export default function MasterControl() {
           </Panel>
 
           <Panel
-            className="xl:col-span-4"
-            title="3D spacecraft cutaway"
-            subtitle="Selection is synchronised with the 2D diagram. Views are illustrative, not a mechanical design."
+            className="xl:col-span-12"
+            title="Full-scale 3D spacecraft cutaway"
+            subtitle="Full-width interactive conceptual spacecraft model. Drag to rotate, scroll to zoom, right-drag to pan, and expand for full-screen inspection. Geometry is not a dimensioned mechanical design."
             actions={
               <button
                 type="button"
