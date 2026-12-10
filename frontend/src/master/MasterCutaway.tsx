@@ -154,7 +154,7 @@ function SolarWing({ side, selected, onSelect, sunlit }: { side: 1 | -1; selecte
   )
 }
 
-function PowerAndAvionics({ selected, onSelect, mode, temps }: {
+function PowerAndAvionics({ selected, onSelect, mode, temps, hidden }: {
   selected: string | null; onSelect: (id: string) => void; mode: CutawayMode; temps: Record<string, number | null>; hidden: Set<string>
 }) {
   return (
@@ -186,7 +186,7 @@ function PowerAndAvionics({ selected, onSelect, mode, temps }: {
   )
 }
 
-function LaserElectronSource({ selected, onSelect, operating, mode, temps }: {
+function LaserElectronSource({ selected, onSelect, operating, mode, temps, hidden }: {
   selected: string | null; onSelect: (id: string) => void; operating: boolean; mode: CutawayMode; temps: Record<string, number | null>; hidden: Set<string>
 }) {
   return (
