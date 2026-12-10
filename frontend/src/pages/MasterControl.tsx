@@ -1,7 +1,10 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   AlertTriangle,
+  Box,
   Gauge,
+  Maximize2,
+  Minimize2,
   OctagonX,
   Pause,
   Play,
@@ -44,7 +47,9 @@ const CUTAWAY_MODES: { id: CutawayMode; label: string }[] = [
   { id: 'thermal', label: 'Thermal map' },
   { id: 'particle', label: 'Particle flow' },
   { id: 'energy', label: 'Energy flow' },
+  { id: 'positron', label: 'Positron flow' },
   { id: 'radiation', label: 'Radiation' },
+  { id: 'inspection', label: 'Inspection' },
 ]
 
 function liveOperatingState(results: ReturnType<typeof useSim>['results'], frame: ReturnType<typeof useFrame>): string {
@@ -102,6 +107,23 @@ export default function MasterControl() {
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [showLabels, setShowLabels] = useState(true)
   const [emergency, setEmergency] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const viewRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(document.fullscreenElement === viewRef.current)
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [])
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await viewRef.current?.requestFullscreen()
+    } catch {
+      setIsFullscreen(false)
+    }
+  }
 
   const operatingState = liveOperatingState(results, frame)
   const node = useMemo(() => NODES.find((n) => n.id === selected), [selected])
@@ -225,9 +247,8 @@ export default function MasterControl() {
           )}
         </Panel>
 
-        <div className="grid gap-4 xl:grid-cols-12">
+        <div className="space-y-4">
           <Panel
-            className="xl:col-span-8"
             title="System architecture"
             subtitle="Interactive engineering block diagram. Select any block to open its configuration and diagnostics below."
             actions={
@@ -257,20 +278,38 @@ export default function MasterControl() {
             />
           </Panel>
 
-          <Panel
-            className="xl:col-span-4"
-            title="3D spacecraft cutaway"
-            subtitle="Selection is synchronised with the 2D diagram. Views are illustrative, not a mechanical design."
-            actions={
-              <button
-                type="button"
-                onClick={() => setShowLabels((v) => !v)}
-                className="rounded border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted hover:text-cyan"
-              >
-                {showLabels ? 'Labels on' : 'Labels off'}
-              </button>
-            }
+          <div
+            ref={viewRef}
+            className={cx(
+              'rounded-xl border border-line/70 bg-panel/60 p-3',
+              isFullscreen && 'flex h-screen w-screen flex-col overflow-hidden bg-void',
+            )}
           >
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-300">
+                <Box size={12} className="text-cyan" /> 3D spacecraft cutaway
+              </p>
+              <span className="hidden text-[10px] text-muted sm:inline">
+                Selection is synchronised with the 2D diagram · illustrative geometry, not a mechanical design
+              </span>
+              <div className="ml-auto flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowLabels((v) => !v)}
+                  className="rounded border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted hover:text-cyan"
+                >
+                  {showLabels ? 'Labels on' : 'Labels off'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void toggleFullscreen()}
+                  className="flex items-center gap-1 rounded border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted hover:text-cyan"
+                >
+                  {isFullscreen ? <Minimize2 size={10} /> : <Maximize2 size={10} />}
+                  {isFullscreen ? 'Exit full screen' : 'Full screen'}
+                </button>
+              </div>
+            </div>
             <MasterCutaway
               results={results}
               selected={to3D(selected)}
@@ -278,6 +317,7 @@ export default function MasterControl() {
               mode={cutawayMode}
               hidden={hidden}
               showLabels={showLabels}
+              fullscreen={isFullscreen}
             />
             <div className="mt-2 flex flex-wrap gap-1">
               {CUTAWAY_MODES.map((m) => (
@@ -322,7 +362,12 @@ export default function MasterControl() {
                 })}
               </div>
             </div>
-          </Panel>
+            <p className="mt-2 text-[9px] leading-relaxed text-muted/70">
+              Animated particles are illustrative and weighted; numerical rates and populations come from the physics
+              engine and are shown in telemetry. Geometry, dimensions and clearances are conceptual. In thermal view,
+              N/C marks a subsystem without a separately solved temperature node.
+            </p>
+          </div>
         </div>
 
         {node && <ComponentDetail selected={selected} results={results} />}

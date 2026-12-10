@@ -40,8 +40,9 @@ Route: `/master-control` (the primary page).
 - Interactive 2D engineering architecture (system view or animated energy/particle flow view).
   Every block is selectable and shows inputs, outputs, power, efficiency, losses, thermal
   condition and warning state.
-- Interactive 3D spacecraft cutaway with external, cutaway, exploded, thermal-map, particle,
-  energy and radiation views; component hiding and selection synchronised with the 2D diagram.
+- Interactive full-width 3D spacecraft cutaway with external, cutaway, exploded, thermal-map,
+  particle, energy, positron, radiation and subsystem-inspection views; full-screen mode,
+  component hiding and selection synchronised with the 2D diagram.
 - Component detail panel: live diagnostics, editable parameters and attributed faults.
 - Environment configuration: ground-level, orbital and custom modes (see below).
 - Engineering diagnostics with INFO/WARNING/HIGH/CRITICAL severity, trigger, actual value,
