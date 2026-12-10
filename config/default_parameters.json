@@ -1,0 +1,183 @@
+{
+  "meta": {
+    "id": "exploratory",
+    "name": "Exploratory Research Scenario",
+    "description": "DLA-130 proposed architecture with optimistic but explicitly labelled assumptions. Not demonstrated engineering performance.",
+    "revision": "0.1",
+    "warning": "EXPLORATORY RESEARCH TARGET - NOT ACHIEVABLE-PERFORMANCE CLAIM"
+  },
+  "orbit": {
+    "altitude_km": 550.0,
+    "period_s": 5760.0,
+    "beta_deg": 35.0,
+    "attitude": "sun_tracking"
+  },
+  "solar": {
+    "irradiance_w_m2": 1361.0,
+    "area_m2": 12.0,
+    "efficiency": 0.3,
+    "temp_coeff_per_k": -0.0025,
+    "degradation": 0.95,
+    "absorptivity": 0.9,
+    "emissivity": 0.85,
+    "thermal_mass_j_k": 45000.0,
+    "initial_temp_k": 290.0
+  },
+  "battery": {
+    "capacity_wh": 2500.0,
+    "initial_soc": 0.75,
+    "min_soc": 0.15,
+    "max_soc": 1.0,
+    "max_charge_w": 1800.0,
+    "max_discharge_w": 1800.0,
+    "charge_efficiency": 0.9,
+    "discharge_efficiency": 0.9
+  },
+  "power": {
+    "mppt_efficiency": 0.97,
+    "dc_dc_efficiency": 0.97,
+    "distribution_efficiency": 0.94,
+    "bus_voltage_v": 120.0,
+    "loads": [
+      {"id": "avionics", "name": "Avionics and control computer", "power_w": 90.0, "priority": 1, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.05, "group": "bus"},
+      {"id": "thermal_control", "name": "Thermal control pumps", "power_w": 80.0, "priority": 2, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.1, "group": "bus"},
+      {"id": "target_cooling", "name": "Target cooling loop", "power_w": 40.0, "priority": 2, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.1, "group": "bus"},
+      {"id": "positron_magnets", "name": "Positron collection / trap magnets", "power_w": 180.0, "priority": 2, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.15, "group": "bus"},
+      {"id": "comms", "name": "Communications subsystem", "power_w": 60.0, "priority": 3, "enabled": true, "duty_cycle": 0.4, "min_soc": 0.1, "group": "bus"},
+      {"id": "instruments", "name": "Diagnostics and instruments", "power_w": 40.0, "priority": 4, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.2, "group": "bus"},
+      {"id": "laser_support", "name": "Laser support / chiller", "power_w": 260.0, "priority": 5, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.35, "group": "payload"},
+      {"id": "electron_source_support", "name": "Electron source electronics", "power_w": 20.0, "priority": 5, "enabled": true, "duty_cycle": 1.0, "min_soc": 0.35, "group": "payload"}
+    ]
+  },
+  "laser": {
+    "cathode": {
+      "wavelength_nm": 266.0,
+      "pulse_energy_nj": 5.0,
+      "rep_rate_hz": 10000.0,
+      "pulse_duration_ps": 0.5,
+      "wall_plug_efficiency": 0.02,
+      "optical_transmission": 0.9,
+      "timing_jitter_ps": 0.1
+    },
+    "dla_drive": {
+      "wavelength_nm": 2000.0,
+      "pulse_energy_mj": 1.6,
+      "rep_rate_hz": 10000.0,
+      "pulse_duration_ps": 0.5,
+      "wall_plug_efficiency": 0.02,
+      "optical_transmission": 0.95,
+      "timing_jitter_ps": 0.2
+    }
+  },
+  "photocathode": {
+    "material": "CsK2Sb-class (assumed, effective parameters)",
+    "work_function_ev": 2.0,
+    "quantum_efficiency": 0.01,
+    "extraction_voltage_kv": 250.0,
+    "bunch_duration_ps": 2.0,
+    "initial_energy_spread_ev": 100.0,
+    "injection_efficiency": 0.95,
+    "spot_radius_mm": 0.5,
+    "gap_mm": 5.0
+  },
+  "dla": {
+    "stages": 130,
+    "accelerating_field_mv_m": 1200.0,
+    "interaction_length_um": 100.0,
+    "phase_offset_deg": 0.0,
+    "sync_error_deg": 2.0,
+    "stage_transmission": 0.995,
+    "coupling_efficiency": 0.9,
+    "optical_to_beam_efficiency": 0.12
+  },
+  "transport": {
+    "length_m": 2.0,
+    "transmission_efficiency": 0.85,
+    "divergence_mrad": 0.5,
+    "aperture_radius_mm": 2.0,
+    "input_spot_mm": 0.5
+  },
+  "target": {
+    "material": "Tungsten",
+    "thickness_mm": 2.0,
+    "density_g_cm3": 19.25,
+    "radiation_length_g_cm2": 6.76,
+    "beam_spot_mm": 1.0,
+    "radiative_share": 0.6,
+    "photon_escape_fraction": 0.9,
+    "low_energy_cutoff_mev": 0.01,
+    "emissivity": 0.3,
+    "area_m2": 0.002,
+    "thermal_mass_j_k": 200.0,
+    "conductance_w_k": 0.8,
+    "target_initial_temp_c": 20.0,
+    "bus_temperature_c": 20.0,
+    "environment_temp_c": -50.0
+  },
+  "pair_production": {
+    "rise_scale_mev": 1.0,
+    "collection_efficiency": 0.2
+  },
+  "positron": {
+    "collection": {
+      "b_field_t": 2.0,
+      "aperture_radius_mm": 20.0,
+      "acceptance_angle_deg": 30.0,
+      "energy_acceptance_mev": 30.0,
+      "efficiency": 0.2,
+      "transport_efficiency": 0.7
+    },
+    "transport": {
+      "transmission": 0.75
+    },
+    "moderation": {
+      "material": "Tungsten moderator (assumed)",
+      "efficiency": 0.0002,
+      "transmission": 0.6,
+      "acceptance_fraction": 0.8,
+      "output_energy_ev": 1.5,
+      "output_energy_spread_ev": 0.5
+    },
+    "trap": {
+      "capacity": 500000000.0,
+      "lifetime_s": 500.0,
+      "injection_efficiency": 0.5,
+      "initial_population": 0.0,
+      "b_field_t": 5.0,
+      "potential_v": 1000.0,
+      "radius_mm": 10.0,
+      "length_mm": 200.0
+    }
+  },
+  "thermal": {
+    "radiator_area_m2": 6.0,
+    "radiator_emissivity": 0.9,
+    "environment_temp_c": -50.0,
+    "target_thermal_mass_j_k": 200.0,
+    "target_conductance_w_k": 0.8,
+    "target_emissivity": 0.3,
+    "target_area_m2": 0.002,
+    "target_initial_temp_c": 20.0,
+    "bus_temperature_c": 20.0
+  },
+  "simulation": {
+    "dt_s": 10.0,
+    "duration_orbits": 2.0,
+    "payload_mode": "sunlight_only",
+    "payload_min_soc": 0.35,
+    "seed": 2026
+  },
+  "environment": {
+    "mode": "orbital",
+    "gravity": false,
+    "vacuum": true,
+    "ambient_temp_c": -50.0,
+    "chamber_pressure_pa": 0.0,
+    "cooling_capacity_w": 0.0,
+    "ground_power_capacity_w": 0.0,
+    "magnetic_interference_ut": 0.0,
+    "radiation_background_usv_h": 0.5,
+    "inclination_deg": 97.6,
+    "note": "Environment metadata; physical effects are applied through the mapped thermal, solar, power and orbit fields."
+  }
+}

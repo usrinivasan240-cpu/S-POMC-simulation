@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-void text-slate-200 antialiased;
+  background-image:
+    radial-gradient(1100px 620px at 12% -8%, rgba(69, 230, 255, 0.055), transparent 60%),
+    radial-gradient(900px 520px at 88% 0%, rgba(182, 140, 255, 0.045), transparent 60%),
+    linear-gradient(rgba(69, 230, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(69, 230, 255, 0.02) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(69, 230, 255, 0.25);
+  color: #eaf6ff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #17304b #060d18;
+}
+
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #060d18;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #17304b;
+  border-radius: 999px;
+  border: 2px solid #060d18;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #244a6d;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  opacity: 0.35;
+}
+
+select option {
+  background: #0a1628;
+  color: #d7e5f4;
+}
+
+.recharts-default-tooltip {
+  border-radius: 8px !important;
+}
+
+canvas {
+  touch-action: none;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.flow-dash {
+  animation: flow-dash 1.15s linear infinite;
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.soft-pulse {
+  animation: soft-pulse 1.8s ease-in-out infinite;
+}

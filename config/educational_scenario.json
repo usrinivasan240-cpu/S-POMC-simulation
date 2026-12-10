@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "id": "educational",
+    "name": "Educational Demonstration",
+    "description": "Low stage count and forgiving assumptions for teaching the energy-to-positron chain. Still physically bounded, not an engineering design.",
+    "revision": "0.1",
+    "warning": "EDUCATIONAL - SIMPLIFIED ASSUMPTIONS"
+  },
+  "dla": {
+    "stages": 10,
+    "accelerating_field_mv_m": 1200.0,
+    "interaction_length_um": 150.0,
+    "coupling_efficiency": 0.85,
+    "optical_to_beam_efficiency": 0.15
+  },
+  "laser": {
+    "cathode": {"rep_rate_hz": 1000.0, "pulse_energy_nj": 8.0},
+    "dla_drive": {"rep_rate_hz": 1000.0, "pulse_energy_mj": 0.5}
+  },
+  "photocathode": {
+    "extraction_voltage_kv": 120.0,
+    "quantum_efficiency": 0.01
+  },
+  "target": {"thickness_mm": 1.0},
+  "pair_production": {"rise_scale_mev": 1.0},
+  "positron": {
+    "collection": {"efficiency": 0.3, "transport_efficiency": 0.8},
+    "moderation": {"efficiency": 0.0005, "transmission": 0.7, "acceptance_fraction": 0.9},
+    "transport": {"transmission": 0.8},
+    "trap": {"capacity": 100000000.0, "lifetime_s": 1000.0, "injection_efficiency": 0.6}
+  },
+  "solar": {"area_m2": 16.0, "efficiency": 0.32},
+  "battery": {"capacity_wh": 4000.0, "initial_soc": 0.8},
+  "simulation": {"payload_mode": "continuous", "payload_min_soc": 0.2, "duration_orbits": 2.0}
+}

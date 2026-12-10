@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "id": "conservative",
+    "name": "Conservative Research Scenario",
+    "description": "Reduced stage count, lower efficiencies and lower positron yields. Results are model outputs under cautious assumptions, not a guaranteed design.",
+    "revision": "0.1",
+    "warning": "CONSERVATIVE ASSUMPTIONS - NOT A FLIGHT DESIGN"
+  },
+  "dla": {
+    "stages": 50,
+    "accelerating_field_mv_m": 1000.0,
+    "interaction_length_um": 80.0,
+    "coupling_efficiency": 0.8,
+    "stage_transmission": 0.99,
+    "optical_to_beam_efficiency": 0.08
+  },
+  "laser": {
+    "cathode": {"rep_rate_hz": 5000.0, "pulse_energy_nj": 6.0},
+    "dla_drive": {"rep_rate_hz": 5000.0, "pulse_energy_mj": 1.2}
+  },
+  "photocathode": {
+    "quantum_efficiency": 0.005,
+    "extraction_voltage_kv": 200.0,
+    "injection_efficiency": 0.9
+  },
+  "transport": {"transmission_efficiency": 0.75},
+  "target": {"thickness_mm": 1.5, "radiative_share": 0.55},
+  "pair_production": {"rise_scale_mev": 1.5},
+  "positron": {
+    "collection": {"efficiency": 0.1, "transport_efficiency": 0.55},
+    "moderation": {"efficiency": 0.00005, "transmission": 0.5, "acceptance_fraction": 0.7},
+    "transport": {"transmission": 0.6},
+    "trap": {"capacity": 100000000.0, "lifetime_s": 200.0, "injection_efficiency": 0.35}
+  },
+  "solar": {"area_m2": 14.0, "efficiency": 0.28, "degradation": 0.92},
+  "battery": {"capacity_wh": 3000.0, "initial_soc": 0.8},
+  "simulation": {"payload_mode": "sunlight_only", "payload_min_soc": 0.4, "duration_orbits": 2.0}
+}

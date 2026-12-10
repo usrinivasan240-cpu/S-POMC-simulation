@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "id": "exploratory",
+    "name": "Exploratory Research Scenario",
+    "description": "DLA-130 proposed architecture. This override only restates the exploratory meta block; the full parameter set is inherited from default_parameters.json.",
+    "revision": "0.1"
+  }
+}
