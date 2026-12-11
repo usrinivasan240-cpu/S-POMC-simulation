@@ -906,6 +906,21 @@ function Structure() {
   )
 }
 
+function ResponsiveCamera() {
+  const { camera, size } = useThree()
+  const lastCompact = useRef<boolean | null>(null)
+  useEffect(() => {
+    const compact = size.width < 640
+    if (lastCompact.current === compact) return
+    lastCompact.current = compact
+    const perspective = camera as THREE.PerspectiveCamera
+    perspective.fov = compact ? 54 : size.width < 1024 ? 47 : 42
+    perspective.updateProjectionMatrix()
+    camera.position.set(compact ? 9.5 : 7.5, compact ? 6.5 : 5.2, compact ? 11.5 : 9.5)
+  }, [camera, size.width])
+  return null
+}
+
 function FocusControls({ selected, inspection }: { selected: string | null; inspection: boolean }) {
   const controls = useRef<any>(null)
   const { camera } = useThree()
@@ -1037,6 +1052,7 @@ function Scene({
 
       <BeamParticles active={active} mode={mode} />
       <FlowLines mode={mode} active={active} />
+      <ResponsiveCamera />
       <FocusControls selected={selected} inspection={inspection} />
     </>
   )

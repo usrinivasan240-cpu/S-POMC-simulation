@@ -98,7 +98,7 @@ function ControlButton({
 
 export default function MasterControl() {
   const { results, config, scenarioId, status } = useSim()
-  const { time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, step } = usePlayback()
+  const { time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, seekTime, step } = usePlayback()
   const frame = useFrame()
 
   const [selected, setSelected] = useState<string>('dla')
@@ -108,7 +108,10 @@ export default function MasterControl() {
   const [showLabels, setShowLabels] = useState(true)
   const [emergency, setEmergency] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+  const [timeEntry, setTimeEntry] = useState('')
   const viewRef = useRef<HTMLDivElement>(null)
+  const immersive = isFullscreen || expanded
 
   useEffect(() => {
     const onChange = () => setIsFullscreen(document.fullscreenElement === viewRef.current)
@@ -116,13 +119,41 @@ export default function MasterControl() {
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await viewRef.current?.requestFullscreen()
-    } catch {
-      setIsFullscreen(false)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false)
     }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const toggleImmersive = async () => {
+    if (expanded) {
+      setExpanded(false)
+      return
+    }
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen()
+        return
+      }
+      if (!viewRef.current?.requestFullscreen) {
+        setExpanded(true)
+        return
+      }
+      await viewRef.current.requestFullscreen()
+    } catch {
+      setExpanded(true)
+    }
+  }
+
+  const manualTime = Number(timeEntry)
+  const hasManualTime = timeEntry.trim() !== '' && Number.isFinite(manualTime) && manualTime >= 0
+  const jumpToTime = () => {
+    if (hasManualTime) seekTime(manualTime)
+  }
+  const forwardTime = () => {
+    if (hasManualTime) seekTime(time + manualTime)
   }
 
   const operatingState = liveOperatingState(results, frame)
@@ -224,6 +255,39 @@ export default function MasterControl() {
                 seekFraction(0)
               }}
             />
+            <div className="flex items-center gap-1 rounded border border-line bg-void/60 px-1.5 py-1">
+              <span className="font-mono text-[9px] text-muted">T+</span>
+              <input
+                type="number"
+                min={0}
+                max={duration}
+                step={1}
+                value={timeEntry}
+                onChange={(e) => setTimeEntry(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') jumpToTime()
+                }}
+                placeholder="seconds"
+                aria-label="Manual mission time in seconds"
+                className="w-20 bg-transparent font-mono text-[10px] text-cyan outline-none placeholder:text-muted/50"
+              />
+              <button
+                type="button"
+                onClick={jumpToTime}
+                disabled={!hasManualTime}
+                className="rounded border border-cyan/40 px-1.5 py-0.5 font-mono text-[9px] text-cyan hover:bg-cyan/10 disabled:opacity-30"
+              >
+                GO
+              </button>
+              <button
+                type="button"
+                onClick={forwardTime}
+                disabled={!hasManualTime}
+                className="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] text-slate-300 hover:text-cyan disabled:opacity-30"
+              >
+                + FORWARD
+              </button>
+            </div>
             <div className="ml-auto flex items-center gap-1.5">
               <Gauge size={11} className="text-muted" />
               <select
@@ -282,7 +346,8 @@ export default function MasterControl() {
             ref={viewRef}
             className={cx(
               'rounded-xl border border-line/70 bg-panel/60 p-3',
-              isFullscreen && 'flex h-screen w-screen flex-col overflow-hidden bg-void',
+              immersive && 'flex h-screen w-screen flex-col overflow-hidden bg-void',
+              expanded && 'fixed inset-0 z-[100]',
             )}
           >
             <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -302,11 +367,11 @@ export default function MasterControl() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => void toggleFullscreen()}
+                  onClick={() => void toggleImmersive()}
                   className="flex items-center gap-1 rounded border border-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-muted hover:text-cyan"
                 >
-                  {isFullscreen ? <Minimize2 size={10} /> : <Maximize2 size={10} />}
-                  {isFullscreen ? 'Exit full screen' : 'Full screen'}
+                  {immersive ? <Minimize2 size={10} /> : <Maximize2 size={10} />}
+                  {immersive ? 'Exit full screen' : 'Full screen'}
                 </button>
               </div>
             </div>
@@ -317,7 +382,7 @@ export default function MasterControl() {
               mode={cutawayMode}
               hidden={hidden}
               showLabels={showLabels}
-              fullscreen={isFullscreen}
+              fullscreen={immersive}
             />
             <div className="mt-2 flex flex-wrap gap-1">
               {CUTAWAY_MODES.map((m) => (

@@ -38,6 +38,7 @@ interface PlaybackValue {
   setSpeed: (v: number) => void
   restart: () => void
   seekFraction: (f: number) => void
+  seekTime: (t: number) => void
   step: (delta?: number) => void
 }
 
@@ -208,6 +209,13 @@ export function SimProvider({ children }: { children: ReactNode }) {
     },
     [duration],
   )
+  const seekTime = useCallback(
+    (t: number) => {
+      if (!duration) return
+      setTime(Math.min(duration, Math.max(0, t)))
+    },
+    [duration],
+  )
   const step = useCallback(
     (delta?: number) => {
       setPlayingState(false)
@@ -240,8 +248,8 @@ export function SimProvider({ children }: { children: ReactNode }) {
   )
 
   const playbackValue = useMemo<PlaybackValue>(
-    () => ({ time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, step }),
-    [time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, step],
+    () => ({ time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, seekTime, step }),
+    [time, playing, speed, duration, setPlaying, setSpeed, restart, seekFraction, seekTime, step],
   )
 
   return (
